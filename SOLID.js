@@ -1,41 +1,48 @@
-// Single Responsibility Principle (SRP)
-class Order {
-    constructor(items) {
-        this.items = items
+
+class PercentageDiscount {
+    constructor(percentage) {
+        this.percentage = percentage;
     }
 
-    calculateTotal() {
-        return this.items.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
+    calculate(total) {
+        if (total < 0 || this.percentage < 0 || this.percentage > 100) {
+            throw new Error("Invalid input");
+        }
+
+        return total - (total * this.percentage / 100);
     }
 }
 
-class DiscountCalculator {
-    calculateFlatDiscount(total, discountValue) {
-        if(discountValue > total || discountValue < 0) {
-            throw new Error('Invalid discount value')
-        }
-        if(total < 0){
-            throw new Error('Invalid total')
-        }
-        return total - discountValue
+class FlatDiscount {
+    constructor(amount) {
+        this.amount = amount;
     }
 
-    calculatePercentageDiscount(total, percentageValue){
-        if(percentageValue > 100 || percentageValue < 0) {
-            throw new Error('Invalid discount percentage')
+    calculate(total) {
+        if (total < 0 || this.amount < 0) {
+            throw new Error("Invalid input");
         }
-        return total - (percentageValue * 0.01 * total)
-    }
 
-    calculateBOGODiscount(itemPrice, quantity){
-        return (itemPrice * quantity) / 2
+        return Math.max(0, total - this.amount);
     }
 }
 
-// Open/Closed Principle
+class DiscountService {
+    constructor(discountStrategy) {
+        this.discountStrategy = discountStrategy;
+    }
 
-// Liskov Substitution Principle
+    calculateFinalPrice(total) {
+        return this.discountStrategy.calculate(total);
+    }
+}
 
-// Interface Segregation Principle
+// Usage
+const percentage = new PercentageDiscount(20);
+const flat = new FlatDiscount(100);
 
-// Dependency Inversion Principle
+const service1 = new DiscountService(percentage);
+const service2 = new DiscountService(flat);
+
+console.log(service1.calculateFinalPrice(1000)); // 800
+console.log(service2.calculateFinalPrice(1000)); // 900
